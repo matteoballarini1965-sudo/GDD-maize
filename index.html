@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a4324">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GDD Mais">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231a4324'/%3E%3Cpath d='M90 142V72' stroke='%23f4c430' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M90 78c-16-22-36-28-56-28 0 22 14 42 36 50' fill='none' stroke='%23f4c430' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M90 78c16-22 36-28 56-28 0 22-14 42-36 50' fill='none' stroke='%23f4c430' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='44' r='14' fill='%23f4c430'/%3E%3C/svg%3E">
+    <title>Calcolatore GDD Mais (Base 6 °C)</title>
+    <style>
+        /* Palette agricola moderna e variabili CSS */
+        :root {
+            --bg-page: #f4f7f2;
+            --bg-card: #ffffff;
+            --border-color: #dde5da;
+            --text-main: #1d281b;
+            --text-muted: #5a6957;
+
+            --agri-dark: #1f4e2a;
+            --agri-main: #2f703e;
+            --agri-light: #e8f3e9;
+            --agri-border: #c1dfc4;
+
+            --corn-dark: #9a5f00;
+            --corn-main: #e69d00;
+            --corn-light: #fff6db;
+            --corn-border: #f5d887;
+
+            --amber-bg: #fff4e5;
+            --amber-text: #8a4b00;
+            --danger-bg: #fdecec;
+            --danger-text: #991b1b;
+
+            --shadow-sm: 0 2px 6px rgba(31, 78, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(31, 78, 42, 0.08);
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a4324 0%, #2f703e 100%);
+            color: #ffffff;
+            padding: 20px 16px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: #f4c430;
+            color: #1a4324;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .brand h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 0.875rem;
+            color: #d7ecd9;
+            margin-top: 2px;
+        }
+
+        .header-badge {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #f2fbf3;
+        }
+
+        /* Layout principale */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px 36px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Banner avvisi */
+        .alert-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-banner.visible {
+            display: block;
+        }
+
+        .alert-warning {
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+            border-color: #f7d6a1;
+        }
+
+        .alert-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: #f5bcbc;
+        }
+
+        /* Schede KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card.kpi-fao {
+            background: linear-gradient(145deg, #1f4e2a 0%, #2c6b3b 100%);
+            color: #ffffff;
+            border-color: #1f4e2a;
+        }
+
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .badge-corn {
+            background-color: var(--corn-light);
+            color: var(--corn-dark);
+            border: 1px solid var(--corn-border);
+        }
+
+        .badge-agri {
+            background-color: var(--agri-light);
+            color: var(--agri-dark);
+            border: 1px solid var(--agri-border);
+        }
+
+        .badge-amber {
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+            border: 1px solid #f2d0a4;
+        }
+
+        .badge-gold {
+            background-color: #f4c430;
+            color: #1a4324;
+        }
+
+        .kpi-date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .kpi-fao .kpi-date {
+            color: #cde8d1;
+        }
+
+        .kpi-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .kpi-unit {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .kpi-fao .kpi-unit {
+            color: #d7ecd9;
+        }
+
+        .kpi-footer {
+            padding-top: 10px;
+            border-top: 1px solid #edf2eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .kpi-fao .kpi-footer {
+            border-top-color: rgba(255, 255, 255, 0.2);
+            color: #e4f4e6;
+        }
+
+        .status-pill {
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.73rem;
+        }
+
+        .status-ok { background: #e1f5e4; color: #1b5e20; }
+        .status-warn { background: #fff3cd; color: #856404; }
+        .status-high { background: #ffe4d6; color: #9a3412; }
+        .status-na { background: #eef1ed; color: #5b6659; }
+
+        /* Griglia contenuto: Controlli a sinistra, Grafico/Tabella a destra */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        input[type="date"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #c9d5c5;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background-color: #ffffff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--agri-main);
+            box-shadow: 0 0 0 3px rgba(47, 112, 62, 0.15);
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0 4px;
+            border-top: 1px solid #edf2eb;
+            margin-top: 10px;
+        }
+
+        .toggle-row label {
+            margin-bottom: 0;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.84rem;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--agri-main);
+            cursor: pointer;
+        }
+
+        .formula-box {
+            margin-top: 14px;
+            background-color: var(--agri-light);
+            border: 1px solid var(--agri-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: var(--agri-dark);
+        }
+
+        .formula-box code {
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 5px 7px;
+            border-radius: 5px;
+            margin: 5px 0;
+            font-size: 0.73rem;
+            border: 1px solid var(--agri-border);
+        }
+
+        /* Pannello espandibile temperature mensili */
+        .btn-toggle {
+            background: var(--agri-light);
+            color: var(--agri-dark);
+            border: 1px solid var(--agri-border);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-toggle:hover {
+            background: #d7ebd9;
+        }
+
+        .temps-panel {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .temps-panel.open {
+            display: block;
+        }
+
+        .temps-grid-header,
+        .temps-grid-row {
+            display: grid;
+            grid-template-columns: 1fr 78px 78px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+
+        .temps-grid-header {
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-bottom: 4px;
+            border-bottom: 1px solid #edf2eb;
+        }
+
+        .temps-grid-header span:not(:first-child) {
+            text-align: center;
+        }
+
+        .temps-grid-row input {
+            padding: 5px 6px;
+            font-size: 0.82rem;
+            text-align: right;
+        }
+
+        /* Grafico SVG nativo */
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .chart-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-corn { background-color: var(--corn-main); }
+        .dot-agri { background-color: var(--agri-main); }
+
+        .svg-container {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #gddSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        /* Tabella riepilogativa mensile */
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 16px 18px 12px;
+            border-bottom: 1px solid #edf2eb;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            min-width: 540px;
+        }
+
+        thead th {
+            background-color: #f4f7f2;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 10px 14px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        thead th:first-child,
+        tbody td:first-child {
+            text-align: left;
+            padding-left: 18px;
+        }
+
+        thead th:last-child,
+        tbody td:last-child {
+            padding-right: 18px;
+        }
+
+        tbody td {
+            padding: 10px 14px;
+            text-align: right;
+            border-bottom: 1px solid #eff3ed;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr.row-highlight {
+            background-color: #f7fbf7;
+        }
+
+        tbody tr:hover {
+            background-color: #f0f6ef;
+        }
+
+        .month-tag {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+
+        .tag-corn { background: var(--corn-light); color: var(--corn-dark); border: 1px solid var(--corn-border); }
+        .tag-agri { background: var(--agri-light); color: var(--agri-dark); border: 1px solid var(--agri-border); }
+
+        .val-cum {
+            font-weight: 700;
+            color: var(--agri-dark);
+        }
+
+        /* Legenda FAO */
+        .fao-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .fao-item {
+            background: #f4f7f2;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 0.76rem;
+        }
+
+        .fao-item strong {
+            display: block;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .fao-item span {
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background-color: #ffffff;
+            margin-top: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .fao-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .brand h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22V10"></path>
+                        <path d="M12 10c-2-3-5-4-8-4 0 3 2 6 5 7"></path>
+                        <path d="M12 10c2-3 5-4 8-4 0 3-2 6-5 7"></path>
+                        <path d="M12 2c1.6 2 2.2 4.5 2.2 7H9.8c0-2.5.6-5 2.2-7z" fill="currentColor" fill-opacity="0.3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Calcolatore GDD Mais (Base 6 °C)</h1>
+                    <p>Stima Gradi Giorno per Fioritura (30 Giugno) e Maturità Fisiologica (31 Agosto)</p>
+                </div>
+            </div>
+            <div class="header-badge">Standard Europeo • Zero dipendenze esterne</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Banner avvisi per date particolari -->
+        <div id="alertBanner" class="alert-banner" role="alert"></div>
+
+        <!-- Schede KPI -->
+        <section class="kpi-grid" aria-label="Indicatori principali">
+            <div class="card kpi-card">
+                <div class="kpi-top">
+                    <span class="badge badge-corn">Fioritura</span>
+                    <span class="kpi-date">Al 30 Giugno</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="kpiJune30">--</span>
+                    <span class="kpi-unit">GDD₆</span>
+                </div>
+                <div class="kpi-footer">
+                    <span>Soglia: <strong>950–1150</strong></span>
+                    <span class="status-pill status-na" id="statusJune30">--</span>
+                </div>
+            </div>
+
+            <div class="card kpi-card">
+                <div class="kpi-top">
+                    <span class="badge badge-agri">Maturità Fisiologica</span>
+                    <span class="kpi-date">Al 31 Agosto</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="kpiAug31">--</span>
+                    <span class="kpi-unit">GDD₆</span>
+                </div>
+                <div class="kpi-footer">
+                    <span>Giorni attivi: <strong id="kpiDays">--</strong></span>
+                    <span class="status-pill status-na" id="statusAug31">--</span>
+                </div>
+            </div>
+
+            <div class="card kpi-card">
+                <div class="kpi-top">
+                    <span class="badge badge-amber">Riempimento Granella</span>
+                    <span class="kpi-date">30 Giu → 31 Ago</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="kpiGrainFill">--</span>
+                    <span class="kpi-unit">GDD₆</span>
+                </div>
+                <div class="kpi-footer">
+                    <span>Differenza post-fioritura</span>
+                    <span><strong>62</strong> gg</span>
+                </div>
+            </div>
+
+            <div class="card kpi-card kpi-fao">
+                <div class="kpi-top">
+                    <span class="badge badge-gold">Classe FAO</span>
+                    <span class="kpi-date">Consigliata</span>
+                </div>
+                <div>
+                    <div class="kpi-value" id="kpiFao">--</div>
+                    <div style="font-size: 0.78rem; color: #d7ecd9; margin-top: 4px;" id="kpiFaoDesc">--</div>
+                </div>
+                <div class="kpi-footer">
+                    <span>Stima al 30 Set:</span>
+                    <strong id="kpiSept30">--</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Griglia Controlli + Grafico/Tabella -->
+        <div class="content-grid">
+            <!-- Colonna Controlli -->
+            <aside class="sidebar">
+                <div class="card">
+                    <h2 class="section-title">Parametri di Calcolo</h2>
+
+                    <div class="form-group">
+                        <label for="sowingDate">Data di semina</label>
+                        <input type="date" id="sowingDate" value="2027-04-01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="locationSelect">Località (medie climatiche)</label>
+                        <select id="locationSelect">
+                            <option value="preganziol" selected>Preganziol / Treviso (TV)</option>
+                            <option value="verona">Verona (VR)</option>
+                            <option value="padova">Padova (PD)</option>
+                            <option value="vicenza">Vicenza (VI)</option>
+                            <option value="udine">Udine (UD)</option>
+                            <option value="milano">Milano (MI)</option>
+                            <option value="bologna">Bologna (BO)</option>
+                            <option value="brescia">Brescia (BS)</option>
+                            <option value="torino">Torino (TO)</option>
+                            <option value="custom">Personalizzata</option>
+                        </select>
+                    </div>
+
+                    <div class="two-cols">
+                        <div class="form-group">
+                            <label for="tBase">T<sub>base</sub> (°C)</label>
+                            <input type="number" id="tBase" value="6" min="0" max="20" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="tMaxCutoff">T<sub>max</sub> cutoff (°C)</label>
+                            <input type="number" id="tMaxCutoff" value="30" min="20" max="45" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="toggle-row">
+                        <label for="extendToOct">Estendi grafico a ottobre</label>
+                        <input type="checkbox" id="extendToOct">
+                    </div>
+
+                    <div class="formula-box">
+                        <strong>Formula giornaliera (Base 6 °C):</strong>
+                        <code id="formulaPreview">GDD = max(0, (clamp(Tmin) + clamp(Tmax)) / 2 - 6)</code>
+                        <span>Interpolazione fluida giornaliera sulle medie mensili da marzo a ottobre.</span>
+                    </div>
+                </div>
+
+                <!-- Pannello espandibile temperature mensili -->
+                <div class="card">
+                    <div class="section-title" style="margin-bottom: 0;">
+                        <span style="font-size: 0.92rem;">Temperature mensili (Mar–Ott)</span>
+                        <button type="button" class="btn-toggle" id="toggleTempsBtn">Modifica</button>
+                    </div>
+                    <div id="tempsPanel" class="temps-panel">
+                        <div class="temps-grid-header">
+                            <span>Mese</span>
+                            <span>T min °C</span>
+                            <span>T max °C</span>
+                        </div>
+                        <div id="tempsInputsContainer"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Colonna Principale: Grafico SVG + Tabella -->
+            <div class="main-panel">
+                <!-- Grafico SVG nativo -->
+                <section class="card">
+                    <div class="chart-header">
+                        <div>
+                            <h2 class="section-title" style="margin-bottom: 2px;">Accumulo Progressivo GDD</h2>
+                            <p class="chart-subtitle">Curva giornaliera dalla data di semina con marcatori fenologici</p>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="dot dot-corn"></span>30 Giugno (Fioritura)</span>
+                            <span class="legend-item"><span class="dot dot-agri"></span>31 Agosto (Maturità)</span>
+                        </div>
+                    </div>
+                    <div class="svg-container">
+                        <svg id="gddSvg" viewBox="0 0 760 320" role="img" aria-label="Grafico dell'accumulo progressivo dei GDD"></svg>
+                    </div>
+                </section>
+
+                <!-- Tabella riepilogativa mensile -->
+                <section class="card table-card">
+                    <div class="table-header">
+                        <h2 class="section-title" style="margin-bottom: 2px;">Riepilogo Mensile</h2>
+                        <p class="chart-subtitle">Temperature medie, GDD medi/giorno, GDD maturati nel mese (dopo la semina) e cumulati a fine mese</p>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mese</th>
+                                    <th>T min °C</th>
+                                    <th>T max °C</th>
+                                    <th>GDD medi/gg</th>
+                                    <th>GDD del mese</th>
+                                    <th>GDD cumulati</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Legenda Classi FAO -->
+                <section class="card">
+                    <h3 class="section-title" style="font-size: 0.92rem; margin-bottom: 4px;">Riferimento orientativo Classi FAO (GDD Base 6 °C al 31 Agosto)</h3>
+                    <div class="fao-grid">
+                        <div class="fao-item"><strong>FAO 200–300</strong><span>&lt; 1750 GDD₆</span></div>
+                        <div class="fao-item"><strong>FAO 400</strong><span>1750–1900 GDD₆</span></div>
+                        <div class="fao-item"><strong>FAO 500</strong><span>1900–2050 GDD₆</span></div>
+                        <div class="fao-item"><strong>FAO 600</strong><span>2050–2200 GDD₆</span></div>
+                        <div class="fao-item"><strong>FAO 700</strong><span>&gt; 2200 GDD₆</span></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Calcolatore GDD Mais (Base 6 °C) • Stime basate su medie climatiche storiche mensili del Nord Italia.
+    </footer>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const MONTHS = [
+                { index: 2, name: "Marzo", short: "Mar", days: 31 },
+                { index: 3, name: "Aprile", short: "Apr", days: 30 },
+                { index: 4, name: "Maggio", short: "Mag", days: 31 },
+                { index: 5, name: "Giugno", short: "Giu", days: 30 },
+                { index: 6, name: "Luglio", short: "Lug", days: 31 },
+                { index: 7, name: "Agosto", short: "Ago", days: 31 },
+                { index: 8, name: "Settembre", short: "Set", days: 30 },
+                { index: 9, name: "Ottobre", short: "Ott", days: 31 }
+            ];
+
+            const CLIMATE_DB = {
+                preganziol: {
+                    name: "Preganziol / Treviso",
+                    temps: {
+                        2: { min: 4.0, max: 14.0 },
+                        3: { min: 8.0, max: 18.0 },
+                        4: { min: 12.0, max: 23.0 },
+                        5: { min: 16.0, max: 27.0 },
+                        6: { min: 18.0, max: 30.0 },
+                        7: { min: 18.0, max: 30.0 },
+                        8: { min: 14.0, max: 25.0 },
+                        9: { min: 9.0, max: 19.0 }
+                    }
+                },
+                verona: {
+                    name: "Verona",
+                    temps: {
+                        2: { min: 4.2, max: 14.3 },
+                        3: { min: 8.3, max: 18.6 },
+                        4: { min: 12.8, max: 23.5 },
+                        5: { min: 16.8, max: 27.6 },
+                        6: { min: 19.1, max: 30.5 },
+                        7: { min: 18.8, max: 30.1 },
+                        8: { min: 14.8, max: 25.3 },
+                        9: { min: 9.8, max: 19.0 }
+                    }
+                },
+                padova: {
+                    name: "Padova",
+                    temps: {
+                        2: { min: 4.3, max: 14.2 },
+                        3: { min: 8.4, max: 18.5 },
+                        4: { min: 12.9, max: 23.4 },
+                        5: { min: 16.9, max: 27.5 },
+                        6: { min: 19.0, max: 30.2 },
+                        7: { min: 18.6, max: 29.8 },
+                        8: { min: 14.6, max: 25.0 },
+                        9: { min: 9.9, max: 18.8 }
+                    }
+                },
+                vicenza: {
+                    name: "Vicenza",
+                    temps: {
+                        2: { min: 3.9, max: 13.8 },
+                        3: { min: 7.9, max: 18.1 },
+                        4: { min: 12.3, max: 22.9 },
+                        5: { min: 16.2, max: 26.9 },
+                        6: { min: 18.4, max: 29.6 },
+                        7: { min: 18.1, max: 29.3 },
+                        8: { min: 14.1, max: 24.6 },
+                        9: { min: 9.3, max: 18.4 }
+                    }
+                },
+                udine: {
+                    name: "Udine",
+                    temps: {
+                        2: { min: 3.6, max: 13.4 },
+                        3: { min: 7.4, max: 17.6 },
+                        4: { min: 11.8, max: 22.3 },
+                        5: { min: 15.6, max: 26.1 },
+                        6: { min: 17.6, max: 28.8 },
+                        7: { min: 17.3, max: 28.4 },
+                        8: { min: 13.4, max: 23.8 },
+                        9: { min: 8.9, max: 17.9 }
+                    }
+                },
+                milano: {
+                    name: "Milano",
+                    temps: {
+                        2: { min: 4.1, max: 14.2 },
+                        3: { min: 8.1, max: 18.4 },
+                        4: { min: 12.6, max: 23.1 },
+                        5: { min: 16.8, max: 27.4 },
+                        6: { min: 19.2, max: 30.3 },
+                        7: { min: 18.9, max: 29.9 },
+                        8: { min: 14.8, max: 25.0 },
+                        9: { min: 10.1, max: 18.5 }
+                    }
+                },
+                bologna: {
+                    name: "Bologna",
+                    temps: {
+                        2: { min: 4.7, max: 14.5 },
+                        3: { min: 8.6, max: 18.9 },
+                        4: { min: 13.1, max: 23.7 },
+                        5: { min: 17.3, max: 28.1 },
+                        6: { min: 19.9, max: 31.2 },
+                        7: { min: 19.6, max: 30.8 },
+                        8: { min: 15.3, max: 25.8 },
+                        9: { min: 10.7, max: 19.3 }
+                    }
+                },
+                brescia: {
+                    name: "Brescia",
+                    temps: {
+                        2: { min: 4.0, max: 13.9 },
+                        3: { min: 8.0, max: 18.1 },
+                        4: { min: 12.4, max: 22.8 },
+                        5: { min: 16.4, max: 26.9 },
+                        6: { min: 18.7, max: 29.7 },
+                        7: { min: 18.4, max: 29.3 },
+                        8: { min: 14.4, max: 24.5 },
+                        9: { min: 9.7, max: 18.3 }
+                    }
+                },
+                torino: {
+                    name: "Torino",
+                    temps: {
+                        2: { min: 3.4, max: 13.7 },
+                        3: { min: 7.3, max: 17.5 },
+                        4: { min: 11.7, max: 22.0 },
+                        5: { min: 15.7, max: 26.2 },
+                        6: { min: 18.1, max: 29.0 },
+                        7: { min: 17.7, max: 28.4 },
+                        8: { min: 13.7, max: 23.8 },
+                        9: { min: 9.0, max: 17.4 }
+                    }
+                }
+            };
+
+            let currentTemps = cloneTemps(CLIMATE_DB.preganziol.temps);
+
+            const sowingDateInput = document.getElementById("sowingDate");
+            const locationSelect = document.getElementById("locationSelect");
+            const tBaseInput = document.getElementById("tBase");
+            const tMaxCutoffInput = document.getElementById("tMaxCutoff");
+            const extendToOctInput = document.getElementById("extendToOct");
+            const toggleTempsBtn = document.getElementById("toggleTempsBtn");
+            const tempsPanel = document.getElementById("tempsPanel");
+            const tempsInputsContainer = document.getElementById("tempsInputsContainer");
+            const alertBanner = document.getElementById("alertBanner");
+            const formulaPreview = document.getElementById("formulaPreview");
+            const summaryTableBody = document.getElementById("summaryTableBody");
+            const svgEl = document.getElementById("gddSvg");
+
+            function cloneTemps(obj) {
+                const copy = {};
+                MONTHS.forEach(function (m) {
+                    copy[m.index] = { min: obj[m.index].min, max: obj[m.index].max };
+                });
+                return copy;
+            }
+
+            function renderTempsInputs() {
+                tempsInputsContainer.innerHTML = "";
+                MONTHS.forEach(function (m) {
+                    const row = document.createElement("div");
+                    row.className = "temps-grid-row";
+
+                    const label = document.createElement("span");
+                    label.textContent = m.name;
+
+                    const minInp = document.createElement("input");
+                    minInp.type = "number";
+                    minInp.step = "0.5";
+                    minInp.value = currentTemps[m.index].min;
+                    minInp.setAttribute("aria-label", "T min " + m.name);
+                    minInp.addEventListener("input", function () {
+                        const val = parseFloat(minInp.value);
+                        if (!isNaN(val)) {
+                            currentTemps[m.index].min = val;
+                            locationSelect.value = "custom";
+                            recalculate();
+                        }
+                    });
+
+                    const maxInp = document.createElement("input");
+                    maxInp.type = "number";
+                    maxInp.step = "0.5";
+                    maxInp.value = currentTemps[m.index].max;
+                    maxInp.setAttribute("aria-label", "T max " + m.name);
+                    maxInp.addEventListener("input", function () {
+                        const val = parseFloat(maxInp.value);
+                        if (!isNaN(val)) {
+                            currentTemps[m.index].max = val;
+                            locationSelect.value = "custom";
+                            recalculate();
+                        }
+                    });
+
+                    row.appendChild(label);
+                    row.appendChild(minInp);
+                    row.appendChild(maxInp);
+                    tempsInputsContainer.appendChild(row);
+                });
+            }
+
+            function getInterpolatedDayTemp(date) {
+                const m = date.getMonth();
+                const day = date.getDate();
+
+                if (m < 2) {
+                    return { min: currentTemps[2].min, max: currentTemps[2].max };
+                }
+                if (m > 9) {
+                    return { min: currentTemps[9].min, max: currentTemps[9].max };
+                }
+
+                const daysInMonth = new Date(date.getFullYear(), m + 1, 0).getDate();
+                const midDay = daysInMonth / 2;
+
+                if (day <= midDay) {
+                    const prevM = Math.max(2, m - 1);
+                    const t = (day + midDay) / daysInMonth;
+                    const w = Math.max(0, Math.min(1, t));
+                    if (prevM === m) {
+                        return { min: currentTemps[m].min, max: currentTemps[m].max };
+                    }
+                    return {
+                        min: currentTemps[prevM].min + (currentTemps[m].min - currentTemps[prevM].min) * w,
+                        max: currentTemps[prevM].max + (currentTemps[m].max - currentTemps[prevM].max) * w
+                    };
+                } else {
+                    const nextM = Math.min(9, m + 1);
+                    const t = (day - midDay) / daysInMonth;
+                    const w = Math.max(0, Math.min(1, t));
+                    if (nextM === m) {
+                        return { min: currentTemps[m].min, max: currentTemps[m].max };
+                    }
+                    return {
+                        min: currentTemps[m].min + (currentTemps[nextM].min - currentTemps[m].min) * w,
+                        max: currentTemps[m].max + (currentTemps[nextM].max - currentTemps[m].max) * w
+                    };
+                }
+            }
+
+            function calcDailyGdd(tMin, tMax, tBase, tMaxCutoff) {
+                const tMinClamped = Math.max(tBase, Math.min(tMaxCutoff, tMin));
+                const tMaxClamped = Math.max(tBase, Math.min(tMaxCutoff, tMax));
+                return Math.max(0, (tMinClamped + tMaxClamped) / 2 - tBase);
+            }
+
+            function estimateFao(gddAug31) {
+                if (gddAug31 <= 0) return { label: "N/D", desc: "Semina oltre il 31 agosto" };
+                if (gddAug31 < 1750) return { label: "FAO 200–300", desc: "Ciclo precoce / semina tardiva" };
+                if (gddAug31 < 1900) return { label: "FAO 400", desc: "Ibrido medio-precoce" };
+                if (gddAug31 < 2050) return { label: "FAO 500", desc: "Ibrido medio" };
+                if (gddAug31 < 2200) return { label: "FAO 600", desc: "Ibrido medio-tardivo" };
+                return { label: "FAO 700", desc: "Ibrido tardivo (piena stagione)" };
+            }
+
+            function formatInt(n) {
+                return Math.round(n).toLocaleString("it-IT");
+            }
+
+            function createSvgEl(tag, attrs) {
+                const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+                Object.keys(attrs).forEach(function (k) {
+                    el.setAttribute(k, attrs[k]);
+                });
+                return el;
+            }
+
+            function renderSvgChart(series, june30Point, aug31Point) {
+                while (svgEl.firstChild) {
+                    svgEl.removeChild(svgEl.firstChild);
+                }
+
+                const W = 760;
+                const H = 320;
+                const padL = 56;
+                const padR = 24;
+                const padT = 30;
+                const padB = 42;
+                const plotW = W - padL - padR;
+                const plotH = H - padT - padB;
+
+                if (series.length < 2) {
+                    const txt = createSvgEl("text", {
+                        x: W / 2, y: H / 2,
+                        "text-anchor": "middle",
+                        fill: "#5a6957",
+                        "font-size": "14"
+                    });
+                    txt.textContent = "Nessun dato da visualizzare per la data selezionata.";
+                    svgEl.appendChild(txt);
+                    return;
+                }
+
+                const maxValRaw = series[series.length - 1].cum;
+                const maxY = Math.max(400, Math.ceil(maxValRaw / 300) * 300);
+
+                function xOf(idx) {
+                    return padL + (idx / (series.length - 1)) * plotW;
+                }
+                function yOf(val) {
+                    return padT + plotH - (val / maxY) * plotH;
+                }
+
+                const defs = createSvgEl("defs", {});
+                const grad = createSvgEl("linearGradient", { id: "gddAreaGrad", x1: "0", y1: "0", x2: "0", y2: "1" });
+                grad.appendChild(createSvgEl("stop", { offset: "0%", "stop-color": "#2f703e", "stop-opacity": "0.28" }));
+                grad.appendChild(createSvgEl("stop", { offset: "100%", "stop-color": "#2f703e", "stop-opacity": "0.02" }));
+                defs.appendChild(grad);
+                svgEl.appendChild(defs);
+
+                const stepsY = 5;
+                for (let i = 0; i <= stepsY; i++) {
+                    const val = (maxY / stepsY) * i;
+                    const y = yOf(val);
+                    svgEl.appendChild(createSvgEl("line", {
+                        x1: padL, y1: y, x2: W - padR, y2: y,
+                        stroke: i === 0 ? "#c5d1c1" : "#eaf0e8",
+                        "stroke-width": "1"
+                    }));
+                    const lbl = createSvgEl("text", {
+                        x: padL - 8, y: y + 4,
+                        "text-anchor": "end",
+                        fill: "#5a6957",
+                        "font-size": "11"
+                    });
+                    lbl.textContent = formatInt(val);
+                    svgEl.appendChild(lbl);
+                }
+
+                const monthShort = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+                series.forEach(function (pt, idx) {
+                    if (pt.date.getDate() === 1 || idx === 0 || idx === series.length - 1) {
+                        const x = xOf(idx);
+                        if (idx === 0 || idx === series.length - 1 || (idx > 6 && idx < series.length - 8)) {
+                            const lbl = createSvgEl("text", {
+                                x: x, y: H - 14,
+                                "text-anchor": idx === 0 ? "start" : (idx === series.length - 1 ? "end" : "middle"),
+                                fill: "#5a6957",
+                                "font-size": "11"
+                            });
+                            lbl.textContent = pt.date.getDate() + " " + monthShort[pt.date.getMonth()];
+                            svgEl.appendChild(lbl);
+                        }
+                    }
+                });
+
+                let lineD = "";
+                series.forEach(function (pt, idx) {
+                    const cmd = idx === 0 ? "M" : "L";
+                    lineD += cmd + xOf(idx).toFixed(1) + "," + yOf(pt.cum).toFixed(1) + " ";
+                });
+                const areaD = lineD + "L" + xOf(series.length - 1).toFixed(1) + "," + yOf(0).toFixed(1) + " L" + xOf(0).toFixed(1) + "," + yOf(0).toFixed(1) + " Z";
+
+                svgEl.appendChild(createSvgEl("path", { d: areaD, fill: "url(#gddAreaGrad)" }));
+                svgEl.appendChild(createSvgEl("path", {
+                    d: lineD, fill: "none", stroke: "#2f703e", "stroke-width": "3", "stroke-linejoin": "round", "stroke-linecap": "round"
+                }));
+
+                if (june30Point !== null) {
+                    const xJ = xOf(june30Point.idx);
+                    const yJ = yOf(june30Point.val);
+                    svgEl.appendChild(createSvgEl("line", {
+                        x1: xJ, y1: padT, x2: xJ, y2: padT + plotH,
+                        stroke: "#e69d00", "stroke-width": "2", "stroke-dasharray": "5,4"
+                    }));
+                    svgEl.appendChild(createSvgEl("circle", {
+                        cx: xJ, cy: yJ, r: "6", fill: "#e69d00", stroke: "#ffffff", "stroke-width": "2"
+                    }));
+                    const boxW = 112;
+                    const boxX = Math.max(padL, Math.min(W - padR - boxW, xJ - boxW / 2));
+                    svgEl.appendChild(createSvgEl("rect", {
+                        x: boxX, y: padT - 24, width: boxW, height: 20, rx: "5", fill: "#e69d00"
+                    }));
+                    const txtJ = createSvgEl("text", {
+                        x: boxX + boxW / 2, y: padT - 10, "text-anchor": "middle", fill: "#1d281b", "font-size": "11", "font-weight": "700"
+                    });
+                    txtJ.textContent = "30 Giu: " + formatInt(june30Point.val);
+                    svgEl.appendChild(txtJ);
+                }
+
+                if (aug31Point !== null) {
+                    const xA = xOf(aug31Point.idx);
+                    const yA = yOf(aug31Point.val);
+                    svgEl.appendChild(createSvgEl("line", {
+                        x1: xA, y1: padT, x2: xA, y2: padT + plotH,
+                        stroke: "#1f4e2a", "stroke-width": "2", "stroke-dasharray": "5,4"
+                    }));
+                    svgEl.appendChild(createSvgEl("circle", {
+                        cx: xA, cy: yA, r: "6", fill: "#1f4e2a", stroke: "#ffffff", "stroke-width": "2"
+                    }));
+                    const boxW = 118;
+                    const boxX = Math.max(padL, Math.min(W - padR - boxW, xA - boxW / 2));
+                    const boxY = (june30Point !== null && Math.abs(xA - xOf(june30Point.idx)) < 120) ? padT + 6 : padT - 24;
+                    svgEl.appendChild(createSvgEl("rect", {
+                        x: boxX, y: boxY, width: boxW, height: 20, rx: "5", fill: "#1f4e2a"
+                    }));
+                    const txtA = createSvgEl("text", {
+                        x: boxX + boxW / 2, y: boxY + 14, "text-anchor": "middle", fill: "#ffffff", "font-size": "11", "font-weight": "700"
+                    });
+                    txtA.textContent = "31 Ago: " + formatInt(aug31Point.val);
+                    svgEl.appendChild(txtA);
+                }
+            }
+
+            function recalculate() {
+                const rawDate = sowingDateInput.value;
+                if (!rawDate) return;
+
+                const parts = rawDate.split("-");
+                const sowingDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                const year = sowingDate.getFullYear();
+
+                const tBase = isNaN(parseFloat(tBaseInput.value)) ? 6 : parseFloat(tBaseInput.value);
+                const tMaxCutoff = isNaN(parseFloat(tMaxCutoffInput.value)) ? 30 : parseFloat(tMaxCutoffInput.value);
+                const extendToOct = extendToOctInput.checked;
+
+                formulaPreview.textContent = "GDD = max(0, (clamp(Tmin, " + tBase + "–" + tMaxCutoff + ") + clamp(Tmax, " + tBase + "–" + tMaxCutoff + ")) / 2 - " + tBase + ")";
+
+                const june30 = new Date(year, 5, 30);
+                const aug31 = new Date(year, 7, 31);
+                const sept30 = new Date(year, 8, 30);
+                const oct31 = new Date(year, 9, 31);
+                const endDate = extendToOct ? oct31 : aug31;
+
+                alertBanner.className = "alert-banner";
+                alertBanner.textContent = "";
+                if (sowingDate >= aug31) {
+                    alertBanner.className = "alert-banner visible alert-danger";
+                    alertBanner.textContent = "Attenzione: la data di semina è pari o successiva al 31 agosto. Non si accumulano GDD utili entro le soglie di riferimento (30 giugno e 31 agosto).";
+                } else if (sowingDate >= june30) {
+                    alertBanner.className = "alert-banner visible alert-warning";
+                    alertBanner.textContent = "Nota: la data di semina è pari o successiva al 30 giugno. I GDD al 30 giugno risultano 0.";
+                }
+
+                const monthlyStats = {};
+                MONTHS.forEach(function (m) {
+                    monthlyStats[m.index] = {
+                        name: m.name,
+                        tMin: currentTemps[m.index].min,
+                        tMax: currentTemps[m.index].max,
+                        daysActive: 0,
+                        gddMonth: 0,
+                        gddCumEnd: 0
+                    };
+                });
+
+                const series = [{ date: new Date(sowingDate), cum: 0 }];
+                let cum = 0;
+                let gddJune30 = 0;
+                let gddAug31 = 0;
+                let gddSept30 = 0;
+                let june30Point = null;
+                let aug31Point = null;
+                let daysToAug31 = 0;
+
+                const d = new Date(sowingDate);
+                d.setDate(d.getDate() + 1);
+
+                while (d <= endDate) {
+                    const temp = getInterpolatedDayTemp(d);
+                    const gddDay = calcDailyGdd(temp.min, temp.max, tBase, tMaxCutoff);
+                    cum += gddDay;
+
+                    const mIdx = d.getMonth();
+                    if (monthlyStats[mIdx]) {
+                        monthlyStats[mIdx].daysActive += 1;
+                        monthlyStats[mIdx].gddMonth += gddDay;
+                        monthlyStats[mIdx].gddCumEnd = cum;
+                    }
+
+                    const ptIdx = series.length;
+                    series.push({ date: new Date(d), cum: cum });
+
+                    if (d.getMonth() === june30.getMonth() && d.getDate() === june30.getDate()) {
+                        gddJune30 = cum;
+                        june30Point = { idx: ptIdx, val: cum };
+                    }
+                    if (d.getMonth() === aug31.getMonth() && d.getDate() === aug31.getDate()) {
+                        gddAug31 = cum;
+                        aug31Point = { idx: ptIdx, val: cum };
+                        daysToAug31 = ptIdx;
+                    }
+                    if (d.getMonth() === sept30.getMonth() && d.getDate() === sept30.getDate()) {
+                        gddSept30 = cum;
+                    }
+
+                    d.setDate(d.getDate() + 1);
+                }
+
+                if (!extendToOct && sowingDate < aug31) {
+                    const sd = new Date(aug31);
+                    sd.setDate(sd.getDate() + 1);
+                    let extra = gddAug31;
+                    while (sd <= sept30) {
+                        const temp = getInterpolatedDayTemp(sd);
+                        extra += calcDailyGdd(temp.min, temp.max, tBase, tMaxCutoff);
+                        sd.setDate(sd.getDate() + 1);
+                    }
+                    gddSept30 = extra;
+                }
+
+                const gddGrainFill = (sowingDate < aug31) ? Math.max(0, Math.round(gddAug31) - Math.round(gddJune30)) : 0;
+
+                document.getElementById("kpiJune30").textContent = formatInt(gddJune30);
+                document.getElementById("kpiAug31").textContent = formatInt(gddAug31);
+                document.getElementById("kpiGrainFill").textContent = formatInt(gddGrainFill);
+                document.getElementById("kpiDays").textContent = daysToAug31 > 0 ? daysToAug31 : "0";
+                document.getElementById("kpiSept30").textContent = sowingDate < sept30 ? formatInt(gddSept30) + " GDD₆" : "0";
+
+                const statusJune = document.getElementById("statusJune30");
+                if (gddJune30 <= 0) {
+                    statusJune.textContent = "N/D";
+                    statusJune.className = "status-pill status-na";
+                } else if (gddJune30 < 950) {
+                    statusJune.textContent = "In ritardo";
+                    statusJune.className = "status-pill status-warn";
+                } else if (gddJune30 <= 1150) {
+                    statusJune.textContent = "Ottimale";
+                    statusJune.className = "status-pill status-ok";
+                } else {
+                    statusJune.textContent = "Anticipata";
+                    statusJune.className = "status-pill status-high";
+                }
+
+                const statusAug = document.getElementById("statusAug31");
+                if (gddAug31 <= 0) {
+                    statusAug.textContent = "N/D";
+                    statusAug.className = "status-pill status-na";
+                } else if (gddAug31 < 1750) {
+                    statusAug.textContent = "Ciclo breve";
+                    statusAug.className = "status-pill status-warn";
+                } else if (gddAug31 <= 2150) {
+                    statusAug.textContent = "Ottimale";
+                    statusAug.className = "status-pill status-ok";
+                } else {
+                    statusAug.textContent = "Elevato";
+                    statusAug.className = "status-pill status-high";
+                }
+
+                const fao = estimateFao(gddAug31);
+                document.getElementById("kpiFao").textContent = fao.label;
+                document.getElementById("kpiFaoDesc").textContent = fao.desc;
+
+                summaryTableBody.innerHTML = "";
+                const monthsToShow = extendToOct ? MONTHS : MONTHS.slice(0, 6);
+                monthsToShow.forEach(function (m) {
+                    const st = monthlyStats[m.index];
+                    const tr = document.createElement("tr");
+                    if (m.index === 5 || m.index === 7) {
+                        tr.className = "row-highlight";
+                    }
+
+                    let badgeHtml = "";
+                    if (m.index === 5) badgeHtml = ' <span class="month-tag tag-corn">Fioritura</span>';
+                    if (m.index === 7) badgeHtml = ' <span class="month-tag tag-agri">Maturità</span>';
+
+                    const avgDaily = st.daysActive > 0
+                        ? (st.gddMonth / st.daysActive)
+                        : calcDailyGdd(st.tMin, st.tMax, tBase, tMaxCutoff);
+
+                    tr.innerHTML =
+                        "<td><strong>" + st.name + "</strong>" + badgeHtml + "</td>" +
+                        "<td>" + st.tMin.toFixed(1) + " °C</td>" +
+                        "<td>" + st.tMax.toFixed(1) + " °C</td>" +
+                        "<td>" + avgDaily.toFixed(1) + "</td>" +
+                        "<td>" + formatInt(st.gddMonth) + "</td>" +
+                        '<td class="val-cum">' + (st.daysActive > 0 ? formatInt(st.gddCumEnd) : "0") + "</td>";
+
+                    summaryTableBody.appendChild(tr);
+                });
+
+                renderSvgChart(series, june30Point, aug31Point);
+            }
+
+            sowingDateInput.addEventListener("input", recalculate);
+            sowingDateInput.addEventListener("change", recalculate);
+            tBaseInput.addEventListener("input", recalculate);
+            tBaseInput.addEventListener("change", recalculate);
+            tMaxCutoffInput.addEventListener("input", recalculate);
+            tMaxCutoffInput.addEventListener("change", recalculate);
+            extendToOctInput.addEventListener("change", recalculate);
+
+            locationSelect.addEventListener("change", function () {
+                const key = locationSelect.value;
+                if (key !== "custom" && CLIMATE_DB[key]) {
+                    currentTemps = cloneTemps(CLIMATE_DB[key].temps);
+                    renderTempsInputs();
+                    recalculate();
+                } else if (key === "custom") {
+                    tempsPanel.classList.add("open");
+                    toggleTempsBtn.textContent = "Chiudi";
+                }
+            });
+
+            toggleTempsBtn.addEventListener("click", function () {
+                const isOpen = tempsPanel.classList.toggle("open");
+                toggleTempsBtn.textContent = isOpen ? "Chiudi" : "Modifica";
+            });
+
+            function initApp() {
+                try {
+                    renderTempsInputs();
+                    recalculate();
+                } catch (err) {
+                    console.error("Errore durante l'inizializzazione:", err);
+                    if (alertBanner) {
+                        alertBanner.className = "alert-banner visible alert-danger";
+                        alertBanner.textContent = "Si è verificato un errore durante il calcolo: " + err.message;
+                    }
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
